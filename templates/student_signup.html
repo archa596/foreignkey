@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Signup{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+<div class="col-md-6">
+
+<div class="card shadow">
+<div class="card-header bg-dark text-white">
+<h4 class="mb-0">Student Registration</h4>
+</div>
+
+<div class="card-body">
+
+<form method="POST" enctype="multipart/form-data" id="signupForm">
+
+{% csrf_token %}
+
+<div class="form-group">
+<label>First Name</label>
+<input type="text" name="first_name" id="first_name" class="form-control" required>
+<small id="first_name_error" class="text-danger"></small>
+</div>
+
+<div class="form-group">
+<label>Last Name</label>
+<input type="text" name="last_name" id="last_name" class="form-control" required>
+<small id="last_name_error" class="text-danger"></small>
+</div>
+
+<div class="form-group">
+<label>Username</label>
+<input type="text" name="username" id="username" class="form-control" required>
+<small id="username_error"></small>
+</div>
+
+<div class="form-group">
+<label>Email</label>
+<input type="email" name="email" id="email" class="form-control" required>
+<small id="email_error" class="text-danger"></small>
+</div>
+
+<div class="form-group">
+<label>Course</label>
+<select name="course" id="course" class="form-control" required>
+<option value="">Select Course</option>
+<option value="Python">Python</option>
+<option value="Java">Java</option>
+<option value="Django">Django</option>
+<option value="AI">Artificial Intelligence</option>
+<option value="Data Science">Data Science</option>
+</select>
+<small id="course_error" class="text-danger"></small>
+</div>
+
+<div class="form-group">
+<label>Age</label>
+<input type="number" name="age" id="age" class="form-control" required>
+<small id="age_error" class="text-danger"></small>
+</div>
+
+<div class="form-group">
+<label>Phone Number</label>
+<input type="text" name="phone" id="phone" class="form-control" required>
+<small id="phone_error" class="text-danger"></small>
+</div>
+
+<div class="form-group">
+<label>Upload Photo</label>
+<input type="file" name="image" id="image" class="form-control" required>
+<small id="image_error" class="text-danger"></small>
+<br>
+<img id="preview" width="100" class="mt-2"/>
+</div>
+
+<button type="submit" class="btn btn-dark btn-block">
+Register
+</button>
+
+</form>
+
+</div>
+</div>
+
+</div>
+</div>
+<script>
+
+let validUsername=false;
+let validEmail=false;
+let validAge=false;
+let validPhone=false;
+let validImage=false;
+let validFirst=false;
+let validLast=false;
+let validCourse=false;
+
+
+// FIRST NAME VALIDATION
+document.getElementById("first_name").onkeyup=function(){
+
+let regex=/^[A-Za-z]{2,20}$/;
+
+if(regex.test(this.value)){
+document.getElementById("first_name_error").innerHTML="";
+validFirst=true;
+}else{
+document.getElementById("first_name_error").innerHTML="Enter valid first name (letters only)";
+validFirst=false;
+}
+
+}
+
+
+// LAST NAME VALIDATION
+document.getElementById("last_name").onkeyup=function(){
+
+let regex=/^[A-Za-z]{1,20}$/;
+
+if(regex.test(this.value)){
+document.getElementById("last_name_error").innerHTML="";
+validLast=true;
+}else{
+document.getElementById("last_name_error").innerHTML="Enter valid last name";
+validLast=false;
+}
+
+}
+
+
+// USERNAME VALIDATION
+document.getElementById("username").onkeyup=function(){
+
+let username=this.value;
+
+let regex=/^[A-Za-z0-9_]{4,15}$/;
+
+if(!regex.test(username)){
+document.getElementById("username_error").innerHTML="4–15 chars, no spaces";
+document.getElementById("username_error").className="text-danger";
+validUsername=false;
+return;
+}
+
+fetch("/check-username/?username="+username)
+.then(res=>res.json())
+.then(data=>{
+
+if(data.available){
+document.getElementById("username_error").innerHTML="Username available";
+document.getElementById("username_error").className="text-success";
+validUsername=true;
+}
+else{
+document.getElementById("username_error").innerHTML="Username already exists";
+document.getElementById("username_error").className="text-danger";
+validUsername=false;
+}
+
+});
+
+}
+
+
+// EMAIL VALIDATION
+document.getElementById("email").onkeyup=function(){
+
+let email=this.value;
+
+let regex=/^\S+@\S+\.\S+$/;
+
+if(!regex.test(email)){
+document.getElementById("email_error").innerHTML="Invalid email format";
+validEmail=false;
+return;
+}
+
+fetch("/check-email/?email="+email)
+.then(res=>res.json())
+.then(data=>{
+
+if(data.available){
+document.getElementById("email_error").innerHTML="Email available";
+document.getElementById("email_error").className="text-success";
+validEmail=true;
+}
+else{
+document.getElementById("email_error").innerHTML="Email already exists";
+document.getElementById("email_error").className="text-danger";
+validEmail=false;
+}
+
+});
+
+}
+
+
+// COURSE VALIDATION
+document.getElementById("course").onchange=function(){
+
+if(this.value==""){
+document.getElementById("course_error").innerHTML="Please select course";
+validCourse=false;
+}else{
+document.getElementById("course_error").innerHTML="";
+validCourse=true;
+}
+
+}
+
+
+// AGE VALIDATION
+document.getElementById("age").onkeyup=function(){
+
+if(this.value>=18 && this.value<=80){
+document.getElementById("age_error").innerHTML="";
+validAge=true;
+}else{
+document.getElementById("age_error").innerHTML="Age must be between 18 and 80";
+validAge=false;
+}
+
+}
+
+
+// PHONE VALIDATION
+document.getElementById("phone").onkeyup=function(){
+
+let regex=/^[0-9]{10}$/;
+
+if(regex.test(this.value)){
+document.getElementById("phone_error").innerHTML="";
+validPhone=true;
+}else{
+document.getElementById("phone_error").innerHTML="Enter valid 10 digit number";
+validPhone=false;
+}
+
+}
+
+
+// IMAGE VALIDATION + PREVIEW
+document.getElementById("simage").onchange=function(){
+
+let file=this.files[0];
+
+if(!file){
+validImage=false;
+return;
+}
+
+let allowed=["image/jpeg","image/png","image/jpg"];
+
+if(!allowed.includes(file.type)){
+document.getElementById("image_error").innerHTML="Only JPG, PNG allowed";
+validImage=false;
+return;
+}
+
+if(file.size>2*1024*1024){
+document.getElementById("image_error").innerHTML="Image must be under 2MB";
+validImage=false;
+return;
+}
+
+document.getElementById("image_error").innerHTML="";
+validImage=true;
+
+let reader=new FileReader();
+
+reader.onload=function(e){
+document.getElementById("preview").src=e.target.result;
+}
+
+reader.readAsDataURL(file);
+
+}
+
+
+// FINAL FORM SUBMIT VALIDATION
+document.getElementById("signupForm").onsubmit=function(){
+
+if(validFirst && validLast && validUsername && validEmail && validCourse && validAge && validPhone && validImage){
+return true;
+}
+else{
+return false;
+}
+
+}
+
+</script>
+
+
+{% endblock %}
+
